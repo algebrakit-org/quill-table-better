@@ -13,10 +13,10 @@ import type {
 import {
   getComputeBounds,
   getComputeSelectedTds,
-  getCopyTd,
   getCorrectBounds,
   getCorrectCellBlot
 } from '../utils';
+import { serializeBlot } from '../utils/serialize';
 import { addEventListener, getSelection, createElement } from '../utils/shadow-dom';
 import { applyFormat } from '../utils/clipboard-matchers';
 import {
@@ -148,13 +148,12 @@ class CellSelection {
     for (const tds of Object.values(map)) {
       let res = '';
       for (const td of tds) {
-        res += getCopyTd(td.outerHTML);
+        res += serializeBlot(Quill.find(td));
       }
       res = `<tr>${res}</tr>`;
       html += res;
-    } 
+    }
     html = `<table><tbody>${html}</tbody></table>`;
-    html = tableBlot.getCopyTable(html);
     const text = this.getText(html);
     return { html, text };
   }

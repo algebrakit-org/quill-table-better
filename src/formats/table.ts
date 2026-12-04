@@ -6,9 +6,9 @@ import {
   getCellChildBlot,
   getCellFormats,
   getCellId,
-  getCopyTd,
   getCorrectCellBlot
 } from '../utils';
+import { serializeBlot } from '../utils/serialize';
 import TableHeader from './header';
 import { ListContainer } from './list';
 import {
@@ -523,14 +523,8 @@ class TableContainer extends Container {
     return null;
   }
 
-  getCopyTable(html: string = this.domNode.outerHTML) {
-    return html
-      .replace(/<temporary[^>]*>(.*?)<\/temporary>/gi, '')
-      .replace(/<td[^>]*>(.*?)<\/td>/gi, ($1: string) => {
-        return getCopyTd($1);
-      })
-      .replace(/\sclass="ql-[^"]*"/g, '')
-      .replace(/\sclass=""/g, '');
+  getCopyTable() {
+    return serializeBlot(this);
   }
 
   html() {

@@ -196,40 +196,6 @@ function getComputeSelectedTds(
   }, []);
 }
 
-function getCopyTd(html: string) {
-  // First, convert ql-align-* classes to inline text-align styles
-  html = html.replace(/<p[^>]*class="[^"]*ql-align-([^"\s]+)[^"]*"[^>]*>/gi, (match, align) => {
-    // Extract existing style attribute if present
-    const styleMatch = match.match(/style="([^"]*)"/);
-    let existingStyle = styleMatch ? styleMatch[1] : '';
-    
-    // Remove any existing text-align from style
-    existingStyle = existingStyle.replace(/text-align:\s*[^;]+;?/g, '').trim();
-    
-    // Add new text-align
-    const newStyle = existingStyle 
-      ? `${existingStyle}; text-align: ${align}` 
-      : `text-align: ${align}`;
-    
-    // Replace or add style attribute
-    if (styleMatch) {
-      return match.replace(/style="[^"]*"/, `style="${newStyle}"`);
-    } else {
-      return match.replace(/>$/, ` style="${newStyle}">`);
-    }
-  });
-  
-  return html
-  .replace(/data-(?!list)[a-z]+="[^"]*"/g, '')
-  .replace(/class="[^"]*"/g, collapse => {
-    return collapse
-      .replace(/ql-cell-[^"]*/g, '')
-      .replace(/ql-table-[^"]*/, '')
-      .replace(/table-list(?:[^"]*)?/g, '');
-  })
-  .replace(/class="\s*"/g, '');
-}
-
 function getCorrectBounds(target: Element, container: Element = target) {
   const targetBounds = target.getBoundingClientRect();
   const containerBounds = container.getBoundingClientRect();
@@ -474,7 +440,6 @@ export {
   getComputeBounds,
   getComputeSelectedCols,
   getComputeSelectedTds,
-  getCopyTd,
   getCorrectBounds,
   getCorrectCellBlot,
   getCorrectContainerWidth,
