@@ -6,9 +6,9 @@ import {
   getCellChildBlot,
   getCellFormats,
   getCellId,
-  getCopyTd,
   getCorrectCellBlot
 } from '../utils';
+import { serializeElement } from '../utils/serialize';
 import TableHeader from './header';
 import { ListContainer } from './list';
 import {
@@ -193,6 +193,11 @@ class TableCell extends Container {
   }
 
   html() {
+    return serializeElement(this, true);
+  }
+
+  /** Raw cell markup, only used to read the cell's formats back through the clipboard. */
+  getFormatsHTML() {
     const reg = /<(ol)[^>]*><li[^>]* data-list="bullet">(?:.*?)<\/li><\/(ol)>/gi;
     return this.domNode.outerHTML.replace(reg, (
       match: string, $1: string, $2: string
@@ -327,6 +332,10 @@ class TableTemporary extends Block {
 
   next: this | null;
 
+  html() {
+    return '';
+  }
+
   static create(value: Props) {
     const node = super.create();
     const keys = Object.keys(value);
@@ -407,7 +416,7 @@ class TableCol extends Block {
   }
 
   html() {
-    return this.domNode.outerHTML;
+    return serializeElement(this);
   }
 }
 
@@ -523,18 +532,8 @@ class TableContainer extends Container {
     return null;
   }
 
-  getCopyTable(html: string = this.domNode.outerHTML) {
-    return html
-      .replace(/<temporary[^>]*>(.*?)<\/temporary>/gi, '')
-      .replace(/<td[^>]*>(.*?)<\/td>/gi, ($1: string) => {
-        return getCopyTd($1);
-      })
-      .replace(/\sclass="ql-[^"]*"/g, '')
-      .replace(/\sclass=""/g, '');
-  }
-
   html() {
-    return this.getCopyTable();
+    return serializeElement(this);
   }
 
   getCorrectRow(prev: TableRow, maxColumns: number) {
