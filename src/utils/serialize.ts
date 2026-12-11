@@ -12,7 +12,7 @@ const VOID_TAGS = new Set(['col', 'br', 'img', 'hr']);
 function serializeBlot(blot: any, inCell = false): string {
   const name: string = blot.statics.blotName;
   if (name === 'table-temporary') return '';
-  if (!name.startsWith('table-') && typeof blot.html === 'function') return blot.html();
+  if (!name.startsWith('table-') && typeof blot.html === 'function') return blot.html(0, blot.length());
   if (blot instanceof TextBlot) return escapeText(blot.value());
   if (blot instanceof ParentBlot) {
     const cell = inCell || name === 'table-cell' || name === 'table-th';
