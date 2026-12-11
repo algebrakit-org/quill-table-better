@@ -8,7 +8,7 @@ import {
   getCellId,
   getCorrectCellBlot
 } from '../utils';
-import { serializeBlot } from '../utils/serialize';
+import { serializeElement } from '../utils/serialize';
 import TableHeader from './header';
 import { ListContainer } from './list';
 import {
@@ -193,6 +193,11 @@ class TableCell extends Container {
   }
 
   html() {
+    return serializeElement(this, true);
+  }
+
+  /** Raw cell markup, only used to read the cell's formats back through the clipboard. */
+  getFormatsHTML() {
     const reg = /<(ol)[^>]*><li[^>]* data-list="bullet">(?:.*?)<\/li><\/(ol)>/gi;
     return this.domNode.outerHTML.replace(reg, (
       match: string, $1: string, $2: string
@@ -327,6 +332,10 @@ class TableTemporary extends Block {
 
   next: this | null;
 
+  html() {
+    return '';
+  }
+
   static create(value: Props) {
     const node = super.create();
     const keys = Object.keys(value);
@@ -407,7 +416,7 @@ class TableCol extends Block {
   }
 
   html() {
-    return this.domNode.outerHTML;
+    return serializeElement(this);
   }
 }
 
@@ -523,12 +532,8 @@ class TableContainer extends Container {
     return null;
   }
 
-  getCopyTable() {
-    return serializeBlot(this);
-  }
-
   html() {
-    return this.getCopyTable();
+    return serializeElement(this);
   }
 
   getCorrectRow(prev: TableRow, maxColumns: number) {

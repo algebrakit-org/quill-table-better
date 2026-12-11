@@ -16,7 +16,6 @@ import {
   getCorrectBounds,
   getCorrectCellBlot
 } from '../utils';
-import { serializeBlot } from '../utils/serialize';
 import { addEventListener, getSelection, createElement } from '../utils/shadow-dom';
 import { applyFormat } from '../utils/clipboard-matchers';
 import {
@@ -132,7 +131,7 @@ class CellSelection {
     const tableBlot = (Quill.find(this.selectedTds[0]) as TableCell).table();
     const tableCells = tableBlot.descendants(TableCell);
     if (tableCells.length === this.selectedTds.length) {
-      const html = tableBlot.getCopyTable();
+      const html = tableBlot.html();
       const text = this.getText(html);
       return { html, text };
     }
@@ -148,7 +147,7 @@ class CellSelection {
     for (const tds of Object.values(map)) {
       let res = '';
       for (const td of tds) {
-        res += serializeBlot(Quill.find(td));
+        res += (Quill.find(td) as TableCell).html();
       }
       res = `<tr>${res}</tr>`;
       html += res;
@@ -182,7 +181,7 @@ class CellSelection {
   getCorrectValue(format: string, value: boolean | string) {
     for (const td of this.selectedTds) {
       const blot = Quill.find(td) as TableCell;
-      const html = blot.html() || td.outerHTML;
+      const html = blot.getFormatsHTML() || td.outerHTML;
       const delta = this.quill.clipboard.convert({
         html,
         text: '\n'

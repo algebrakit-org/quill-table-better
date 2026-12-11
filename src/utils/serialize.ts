@@ -1,29 +1,37 @@
 import Quill from 'quill';
+import type { Blot } from 'parchment';
 
-const { ParentBlot, TextBlot } = Quill.import('parchment') as any;
+const { ParentBlot, TextBlot } = Quill.import('parchment') as typeof import('parchment');
 
 const VOID_TAGS = new Set(['col', 'br', 'img', 'hr']);
 
+function hasHtml(blot: Blot): blot is Blot & { html(index: number, length: number): string } {
+  return typeof (blot as Blot & { html?: unknown }).html === 'function';
+}
+
 /**
- * Serializes a table subtree from the blot tree. Elements owned by the table module are written here,
- * with editor-only classes and (inside cells) data attributes removed. Any other blot that defines
- * html() serializes itself, so embeds inside cells keep their canonical form.
+ * Serializes a blot from the blot tree. A blot that defines html() serializes itself (the table blots
+ * do so through serializeElement), so embeds inside cells keep their canonical form.
  */
-function serializeBlot(blot: any, inCell = false): string {
-  const name: string = blot.statics.blotName;
-  if (name === 'table-temporary') return '';
-  if (!name.startsWith('table-') && typeof blot.html === 'function') return blot.html(0, blot.length());
+function serializeBlot(blot: Blot, inCell = false): string {
+  if (hasHtml(blot)) return blot.html(0, blot.length());
   if (blot instanceof TextBlot) return escapeText(blot.value());
-  if (blot instanceof ParentBlot) {
-    const cell = inCell || name === 'table-cell' || name === 'table-th';
-    const tag = blot.domNode.tagName.toLowerCase();
-    const open = openTag(blot.domNode, tag, cell);
-    if (VOID_TAGS.has(tag)) return open;
-    let inner = '';
-    blot.children.forEach((child: any) => (inner += serializeBlot(child, cell)));
-    return `${open}${inner}</${tag}>`;
-  }
-  return blot.domNode.outerHTML;
+  if (blot instanceof ParentBlot) return serializeElement(blot, inCell);
+  return blot.domNode instanceof Element ? blot.domNode.outerHTML : '';
+}
+
+/**
+ * Writes the blot's own element and its children, with editor-only classes and (inside cells)
+ * data attributes removed.
+ */
+function serializeElement(blot: InstanceType<typeof ParentBlot>, inCell = false): string {
+  const el = blot.domNode as Element;
+  const tag = el.tagName.toLowerCase();
+  const open = openTag(el, tag, inCell);
+  if (VOID_TAGS.has(tag)) return open;
+  let inner = '';
+  blot.children.forEach(child => (inner += serializeBlot(child, inCell)));
+  return `${open}${inner}</${tag}>`;
 }
 
 function openTag(el: Element, tag: string, inCell: boolean): string {
@@ -68,4 +76,4 @@ function escapeAttr(value: string): string {
     .replace(/ /g, '&nbsp;');
 }
 
-export { serializeBlot };
+export { serializeElement };
