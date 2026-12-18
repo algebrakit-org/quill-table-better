@@ -332,6 +332,7 @@ class TableTemporary extends Block {
 
   next: this | null;
 
+  // Editor-only; optimize() copies its attributes onto the <table>.
   html() {
     return '';
   }
