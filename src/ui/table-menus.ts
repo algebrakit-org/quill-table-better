@@ -361,7 +361,7 @@ class TableMenus {
     if (!this.table) return;
     const tableBlot = Quill.find(this.table) as TableContainer;
     if (!tableBlot) return;
-    const html = '<p><br></p>' + tableBlot.getCopyTable();
+    const html = '<p><br></p>' + tableBlot.html();
     const text = this.tableBetter.cellSelection.getText(html);
     const clipboardItem = new ClipboardItem({
       'text/html': new Blob([html], { type: 'text/html' }),

@@ -13,7 +13,6 @@ import type {
 import {
   getComputeBounds,
   getComputeSelectedTds,
-  getCopyTd,
   getCorrectBounds,
   getCorrectCellBlot
 } from '../utils';
@@ -132,7 +131,7 @@ class CellSelection {
     const tableBlot = (Quill.find(this.selectedTds[0]) as TableCell).table();
     const tableCells = tableBlot.descendants(TableCell);
     if (tableCells.length === this.selectedTds.length) {
-      const html = tableBlot.getCopyTable();
+      const html = tableBlot.html();
       const text = this.getText(html);
       return { html, text };
     }
@@ -148,13 +147,12 @@ class CellSelection {
     for (const tds of Object.values(map)) {
       let res = '';
       for (const td of tds) {
-        res += getCopyTd(td.outerHTML);
+        res += (Quill.find(td) as TableCell).html();
       }
       res = `<tr>${res}</tr>`;
       html += res;
-    } 
+    }
     html = `<table><tbody>${html}</tbody></table>`;
-    html = tableBlot.getCopyTable(html);
     const text = this.getText(html);
     return { html, text };
   }
@@ -183,7 +181,7 @@ class CellSelection {
   getCorrectValue(format: string, value: boolean | string) {
     for (const td of this.selectedTds) {
       const blot = Quill.find(td) as TableCell;
-      const html = blot.html() || td.outerHTML;
+      const html = blot.getFormatsHTML() || td.outerHTML;
       const delta = this.quill.clipboard.convert({
         html,
         text: '\n'
